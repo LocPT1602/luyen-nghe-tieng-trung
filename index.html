@@ -20,12 +20,16 @@ button.primary{background:#14532d;color:#fff;border-color:#14532d}
 .vi.show{display:block}
 .progress{color:#555;font-size:.95em}
 audio{width:100%;margin-top:6px}
+.rec{margin-top:6px}
+.rec-live{color:#b91c1c;font-weight:700}
+.rec audio{width:100%}
 .hint{color:#555;font-size:.95em}
 </style>
 </head>
 <body>
 <h1>Luyện nghe tiếng Trung — xáo trộn</h1>
 <p class="hint">Sách: Kỹ Năng Biên Phiên Dịch Trung – Việt, Việt – Trung thực chiến, Tập 1. Mỗi bài lấy 2 dạng trong phần Đáp án tham khảo: “Dịch các câu sau” (II) và “Nghe và dịch các câu sau” (IV). File nghe chỉ có tiếng Trung. Nghe câu tiếng Trung rồi tự dịch sang tiếng Việt, bấm “Hiện đáp án” để đối chiếu.</p>
+<p class="hint">🎙 Mỗi câu có nút “Ghi âm đáp án”: bấm để ghi lại câu dịch tiếng Việt của bạn, bấm “Dừng” rồi nghe lại bản ghi. Bản ghi chỉ giữ trong lúc mở trang, tải lại trang sẽ mất.</p>
 <div id="lessonPicker"></div>
 <div>
   <button class="primary" id="btnShuffle">🔀 Xáo trộn</button>
@@ -81,7 +85,7 @@ function renderList(){
     h += '</div>';
   }
   el.innerHTML = h;
-  el.querySelectorAll('audio').forEach(a=>{
+  el.querySelectorAll('audio.src-audio').forEach(a=>{
     a.addEventListener('play', ()=>{ current = queue.findIndex(d=>d.audio===a.dataset.audio); markPlayed(a.dataset.audio); });
     a.addEventListener('ended', ()=>{ playNext(); });
   });
@@ -93,6 +97,9 @@ function renderList(){
     const v = document.getElementById('vi-'+b.dataset.audio.replace(/[^A-Za-z0-9]/g,''));
     if(v) v.classList.toggle('show');
   });
+  el.querySelectorAll('.btn-rec').forEach(b=>b.onclick=()=>startRec(b.dataset.rec));
+  el.querySelectorAll('.btn-rec-stop').forEach(b=>b.onclick=()=>stopRec());
+  el.querySelectorAll('.btn-rec-del').forEach(b=>b.onclick=()=>{ const a=b.dataset.rec; if(recordings[a]){ URL.revokeObjectURL(recordings[a].url); delete recordings[a]; } updateRecArea(a); });
   updateProgress();
 }
 function rowHtml(d, idx){
@@ -101,7 +108,8 @@ function rowHtml(d, idx){
   return '<div class="'+cls+'"><div class="num">Câu '+(idx+1)+'<br><small>'+d.section+'-'+d.book_no+'</small></div>'
     + '<div style="flex:1"><div class="zh">'+d.zh+'</div>'
     + '<div class="vi'+(showVi?' show':'')+'" id="'+id+'">🇻🇳 '+d.vi+'</div>'
-    + '<audio controls preload="none" data-audio="'+d.audio+'" src="'+d.audio+'"></audio></div>'
+    + '<audio controls preload="none" class="src-audio" data-audio="'+d.audio+'" src="'+d.audio+'"></audio>'
+    + '<div class="rec" id="rec-'+d.audio.replace(/[^A-Za-z0-9]/g,'')+'">'+recAreaHtml(d.audio)+'</div></div>'
     + '<div><button class="btn-play" data-audio="'+d.audio+'">▶ Nghe</button><br><button class="btn-vi" data-audio="'+d.audio+'">Đáp án</button></div></div>';
 }
 function markPlayed(audio){
@@ -121,6 +129,56 @@ function markPlayed(audio){
     });
   }
   updateProgress();
+}
+function fmtTime(s){ return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function recAreaHtml(audio){
+  const key = audio.replace(/[^A-Za-z0-9]/g,'');
+  if(recTarget===audio) return '<span class="rec-live">● Đang ghi… <span class="rec-time">0:00</span></span><br><button class="btn-rec-stop" data-rec="'+audio+'">■ Dừng</button>';
+  if(recordings[audio]) return '<audio controls class="rec-audio" src="'+recordings[audio].url+'"></audio><br><button class="btn-rec" data-rec="'+audio+'">🎙 Ghi lại</button> <button class="btn-rec-del" data-rec="'+audio+'">✕ Xóa bản ghi</button>';
+  return '<button class="btn-rec" data-rec="'+audio+'">🎙 Ghi âm đáp án</button>';
+}
+function updateRecArea(audio){
+  const el = document.getElementById('rec-'+audio.replace(/[^A-Za-z0-9]/g,''));
+  if(el) el.innerHTML = recAreaHtml(audio);
+}
+let mediaStream = null;
+let mediaRecorder = null;
+let recChunks = [];
+let recTarget = null;
+let recTimer = null;
+let recStart = 0;
+const recordings = {};
+async function startRec(audio){
+  if(recTarget && recTarget!==audio){ stopRec(); setTimeout(()=>startRec(audio), 250); return; }
+  if(recTarget===audio){ stopRec(); return; }
+  try{
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Trình duyệt không hỗ trợ ghi âm.');
+    if(!mediaStream) mediaStream = await navigator.mediaDevices.getUserMedia({audio:true});
+    if(typeof MediaRecorder==='undefined') throw new Error('Trình duyệt không hỗ trợ ghi âm.');
+    recChunks = [];
+    const target = audio;
+    mediaRecorder = new MediaRecorder(mediaStream);
+    mediaRecorder.ondataavailable = ev=>{ if(ev.data && ev.data.size) recChunks.push(ev.data); };
+    mediaRecorder.onstop = ()=>{
+      const blob = new Blob(recChunks, {type: (mediaRecorder && mediaRecorder.mimeType) || 'audio/webm'});
+      if(recordings[target]) URL.revokeObjectURL(recordings[target].url);
+      recordings[target] = {url: URL.createObjectURL(blob)};
+      if(recTarget===target) recTarget = null;
+      updateRecArea(target);
+    };
+    recTarget = target;
+    recStart = Date.now();
+    mediaRecorder.start();
+    updateRecArea(target);
+    recTimer = setInterval(()=>{
+      const t = document.querySelector('#rec-'+target.replace(/[^A-Za-z0-9]/g,'')+' .rec-time');
+      if(t) t.textContent = fmtTime(Math.floor((Date.now()-recStart)/1000));
+    }, 500);
+  }catch(e){ alert('Không mở được micro: ' + (e && e.message ? e.message : e)); }
+}
+function stopRec(){
+  if(recTimer){ clearInterval(recTimer); recTimer = null; }
+  if(mediaRecorder && mediaRecorder.state!=='inactive') mediaRecorder.stop();
 }
 function updateProgress(){
   const total = queue.length;

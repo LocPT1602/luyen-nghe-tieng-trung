@@ -139,11 +139,15 @@ function recAreaHtml(audio){
 }
 function updateRecArea(audio){
   const el = document.getElementById('rec-'+audio.replace(/[^A-Za-z0-9]/g,''));
-  if(el) el.innerHTML = recAreaHtml(audio);
+  if(!el) return;
+  el.innerHTML = recAreaHtml(audio);
+  // Gắn lại sự kiện cho các nút vừa tạo (innerHTML mới không giữ onclick cũ)
+  el.querySelectorAll('.btn-rec').forEach(b=>b.onclick=()=>startRec(b.dataset.rec));
+  el.querySelectorAll('.btn-rec-stop').forEach(b=>b.onclick=()=>stopRec());
+  el.querySelectorAll('.btn-rec-del').forEach(b=>b.onclick=()=>{ const a=b.dataset.rec; if(recordings[a]){ URL.revokeObjectURL(recordings[a].url); delete recordings[a]; } updateRecArea(a); });
 }
 let mediaStream = null;
 let mediaRecorder = null;
-let recChunks = [];
 let recTarget = null;
 let recTimer = null;
 let recStart = 0;
@@ -155,12 +159,12 @@ async function startRec(audio){
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Trình duyệt không hỗ trợ ghi âm.');
     if(!mediaStream) mediaStream = await navigator.mediaDevices.getUserMedia({audio:true});
     if(typeof MediaRecorder==='undefined') throw new Error('Trình duyệt không hỗ trợ ghi âm.');
-    recChunks = [];
     const target = audio;
+    const chunks = [];
     mediaRecorder = new MediaRecorder(mediaStream);
-    mediaRecorder.ondataavailable = ev=>{ if(ev.data && ev.data.size) recChunks.push(ev.data); };
+    mediaRecorder.ondataavailable = ev=>{ if(ev.data && ev.data.size) chunks.push(ev.data); };
     mediaRecorder.onstop = ()=>{
-      const blob = new Blob(recChunks, {type: (mediaRecorder && mediaRecorder.mimeType) || 'audio/webm'});
+      const blob = new Blob(chunks, {type: (mediaRecorder && mediaRecorder.mimeType) || 'audio/webm'});
       if(recordings[target]) URL.revokeObjectURL(recordings[target].url);
       recordings[target] = {url: URL.createObjectURL(blob)};
       if(recTarget===target) recTarget = null;

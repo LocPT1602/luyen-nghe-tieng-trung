@@ -104,7 +104,24 @@ function rowHtml(d, idx){
     + '<audio controls preload="none" data-audio="'+d.audio+'" src="'+d.audio+'"></audio></div>'
     + '<div><button class="btn-play" data-audio="'+d.audio+'">▶ Nghe</button><br><button class="btn-vi" data-audio="'+d.audio+'">Đáp án</button></div></div>';
 }
-function markPlayed(audio){ played.add(audio); renderList(); }
+function markPlayed(audio){
+  // Chỉ cập nhật tại chỗ, KHÔNG vẽ lại toàn bộ danh sách:
+  // renderList() tạo lại toàn bộ thẻ <audio> nên sẽ hủy luôn câu đang phát.
+  const first = !played.has(audio);
+  played.add(audio);
+  if(first){
+    const a = document.querySelector('audio[data-audio="'+audio+'"]');
+    if(a){ const row = a.closest('.row'); if(row) row.classList.add('played'); }
+    document.querySelectorAll('#list .lesson').forEach(function(lessonEl){
+      const h2 = lessonEl.querySelector('h2');
+      if(!h2) return;
+      const rows = lessonEl.querySelectorAll('.row');
+      const done = lessonEl.querySelectorAll('.row.played').length;
+      h2.textContent = h2.textContent.replace(/đã nghe \d+\/\d+/, 'đã nghe '+done+'/'+rows.length);
+    });
+  }
+  updateProgress();
+}
 function updateProgress(){
   const total = queue.length;
   const done = queue.filter(d=>played.has(d.audio)).length;

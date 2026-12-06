@@ -88,7 +88,10 @@ button.primary:hover{background:#0f3d21}
 .rec-live::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:6px;animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
 .rec audio{width:100%}
-.hint{color:var(--muted);font-size:.95em}
+.hint{color:var(--muted);font-size:.95em;margin:0 0 6px}
+.guide{color:var(--muted);font-size:.95em;margin:0 0 12px}
+.guide summary{cursor:pointer;color:var(--text);font-weight:600;list-style-position:inside}
+.guide p{margin:6px 0}
 .progress{color:var(--muted);font-size:.95em;margin:10px 0 4px}
 .progress-track{height:8px;background:#e5e0d5;border-radius:99px;overflow:hidden;margin:2px 0 12px}
 #progressBar{height:100%;background:var(--green);width:0%;border-radius:99px;transition:width .3s ease}
@@ -113,7 +116,12 @@ button.primary:hover{background:#0f3d21}
 </head>
 <body>
 <h1>Luyện nghe tiếng Trung</h1>
-<p class="hint">Sách: Kỹ Năng Biên Phiên Dịch Trung – Việt, Việt – Trung thực chiến, Tập 1. Mỗi bài lấy 2 dạng trong phần Đáp án tham khảo: “Dịch các câu sau” (II) và “Nghe và dịch các câu sau” (IV). File nghe chỉ có tiếng Trung. Nghe câu tiếng Trung rồi tự dịch sang tiếng Việt, bấm “Đáp án” để đối chiếu. Trò chơi: bấm “🎙 Ghi âm đáp án” rồi nói câu dịch tiếng Việt — trình duyệt tự chấm bằng nhận diện giọng nói, khớp từ 70% trở lên được +10 điểm, đúng liên tiếp tăng chuỗi, 100 điểm lên 1 cấp. Trò chơi ấp trứng: nghe hết các câu trong 1 bài, trứng nứt dần rồi nở ra 1 con vật nhỏ bí ẩn — đủ 6 bài là đủ bộ sưu tập. Con vật nở ra cần cho ăn mỗi ngày — 2 ngày không cho ăn là nó chết!</p>
+<p class="hint">Nghe câu tiếng Trung rồi tự dịch sang tiếng Việt — 238 câu từ Sách Kỹ Năng Biên Phiên Dịch Trung – Việt, Tập 1.</p>
+<details class="guide"><summary>📖 Hướng dẫn &amp; trò chơi</summary>
+<p><b>Cách học:</b> nghe câu tiếng Trung rồi tự dịch sang tiếng Việt, bấm “Đáp án” để đối chiếu. File nghe chỉ có tiếng Trung. Mỗi bài lấy 2 dạng trong phần Đáp án tham khảo: “Dịch các câu sau” (II) và “Nghe và dịch các câu sau” (IV).</p>
+<p><b>Chấm điểm:</b> bấm “🎙 Ghi âm đáp án” rồi nói câu dịch tiếng Việt — trình duyệt tự chấm bằng nhận diện giọng nói, khớp từ 70% trở lên được +10 điểm, đúng liên tiếp tăng chuỗi, 100 điểm lên 1 cấp.</p>
+<p><b>Ấp trứng:</b> nghe hết các câu trong 1 bài, trứng nứt dần rồi nở ra 1 con vật nhỏ bí ẩn — đủ 6 bài là đủ bộ sưu tập. Con vật nở ra cần cho ăn mỗi ngày — 2 ngày không cho ăn là nó chết!</p>
+</details>
 <div id="lessonPicker"></div>
 <div id="statusFilter" class="status-filter"></div>
 <div id="recWarning" class="warn-banner" style="display:none">⚠️ Đã ghi âm <span class="warn-count">0</span> câu trong phiên này — bản ghi chỉ giữ trong lúc mở trang, tải lại trang sẽ mất.</div>

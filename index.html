@@ -127,6 +127,7 @@ button.primary:hover{background:#0f3d21}
 <p><b>Chấm điểm:</b> bấm “🎙 Ghi âm đáp án” rồi nói câu dịch tiếng Việt — trình duyệt tự chấm bằng nhận diện giọng nói, khớp từ 70% trở lên được +10 điểm, đúng liên tiếp tăng chuỗi, 100 điểm lên 1 cấp.</p>
 <p><b>Ấp trứng:</b> nghe hết các câu trong 1 bài, trứng nứt dần rồi nở ra 1 con vật nhỏ bí ẩn — đủ 6 bài là đủ bộ sưu tập. Con vật nở ra cần cho ăn mỗi ngày — 2 ngày không cho ăn là nó chết!</p>
 <p><button id="btnGameResetGuide" class="btn-guide-reset">↺ Đặt lại toàn bộ tiến độ (điểm, trứng, thú cưng)</button></p>
+<p><button id="btnBackup" class="btn-guide-reset">⬇ Sao lưu dữ liệu</button> <button id="btnRestore" class="btn-guide-reset">⬆ Khôi phục dữ liệu</button><input type="file" id="fileRestore" accept="application/json,.json" style="display:none"></p>
 </details>
 <div id="lessonPicker"></div>
 <div id="statusFilter" class="status-filter"></div>
@@ -297,6 +298,44 @@ function wireGuideReset(){
       b.textContent = GUIDE_RESET_LABEL;
     }
   };
+}
+function wireBackup(){
+  const bb = document.getElementById('btnBackup');
+  if(bb) bb.onclick=()=>{
+    let game=null, profile=null;
+    try{ game = JSON.parse(localStorage.getItem(GAME_KEY) || 'null'); }catch(e){}
+    try{ profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); }catch(e){}
+    const data = {version:1, exportedAt:new Date().toISOString(), game:game, profile:profile};
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    const d = new Date();
+    const pad = n=>String(n).padStart(2,'0');
+    a.download = 'luyen-nghe-sao-luu-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'.json';
+    a.href = URL.createObjectURL(blob);
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+  };
+  const rb = document.getElementById('btnRestore');
+  const fi = document.getElementById('fileRestore');
+  if(rb && fi){
+    rb.onclick=()=>fi.click();
+    fi.onchange=()=>{
+      const f = fi.files && fi.files[0];
+      if(!f) return;
+      const r = new FileReader();
+      r.onload=()=>{
+        try{
+          const data = JSON.parse(r.result);
+          if(!data || typeof data.game !== 'object' || data.game === null) throw new Error('bad file');
+          localStorage.setItem(GAME_KEY, JSON.stringify(data.game));
+          if(data.profile) localStorage.setItem(PROFILE_KEY, JSON.stringify(data.profile));
+          location.reload();
+        }catch(e){ alert('File sao lưu không hợp lệ, không khôi phục được.'); }
+        fi.value = '';
+      };
+      r.readAsText(f);
+    };
+  }
 }
 function renderProfile(){
   const row = document.getElementById('profileRow');
@@ -865,6 +904,7 @@ try{ ((JSON.parse(localStorage.getItem(GAME_KEY) || 'null') || {}).listened || [
 queue = currentItems();
 renderProfile();
 wireGuideReset();
+wireBackup();
 renderPicker();
 renderPlayer();
 renderGameBar();

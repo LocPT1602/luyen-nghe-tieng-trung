@@ -214,6 +214,7 @@ function renderPlayer(){
   document.getElementById('playerLesson').textContent = scope==='all' ? 'Tất cả các bài' : LESSONS[scope];
   document.getElementById('playerCount').textContent = queue.length ? ('Câu '+(current+1)+'/'+queue.length) : '0 câu';
   document.getElementById('btnShuffle').classList.toggle('active', shuffled);
+  document.getElementById('btnReset').style.display = shuffled ? '' : 'none';
   if(!d){
     document.getElementById('playerTag').textContent = '';
     document.getElementById('playerBadges').innerHTML = '';
@@ -225,6 +226,7 @@ function renderPlayer(){
     audio.pause();
     if(audio.getAttribute('src')){ audio.removeAttribute('src'); audio.load(); }
     setPlayButton(false);
+    updateProgress();
     return;
   }
   const viOpen = showVi || openVi.has(d.audio);
@@ -237,6 +239,7 @@ function renderPlayer(){
   const btnVi = document.getElementById('btnVi');
   btnVi.classList.toggle('open', viOpen);
   btnVi.textContent = viOpen ? 'Ẩn đáp án' : 'Đáp án';
+  document.getElementById('btnToggleVi').textContent = viOpen ? 'Ẩn đáp án' : 'Hiện đáp án';
   if(audio.getAttribute('src') !== d.audio){
     audio.pause();
     audio.setAttribute('src', d.audio);
@@ -244,6 +247,7 @@ function renderPlayer(){
   }
   updateRecArea(d.audio);
   document.getElementById('playerEnd').style.display = 'none';
+  updateProgress();
 }
 
 function goTo(i, autoplay){
@@ -394,7 +398,7 @@ document.getElementById('btnToggleVi').onclick=(e)=>{
   const btnVi = document.getElementById('btnVi');
   btnVi.classList.toggle('open', !!open);
   btnVi.textContent = open ? 'Ẩn đáp án' : 'Đáp án';
-  e.target.textContent = showVi ? 'Ẩn đáp án' : 'Hiện đáp án';
+  e.target.textContent = open ? 'Ẩn đáp án' : 'Hiện đáp án';
 };
 document.getElementById('btnVi').onclick=()=>{
   const d = curSentence();
@@ -406,6 +410,7 @@ document.getElementById('btnVi').onclick=()=>{
   const btnVi = document.getElementById('btnVi');
   btnVi.classList.toggle('open', open);
   btnVi.textContent = open ? 'Ẩn đáp án' : 'Đáp án';
+  document.getElementById('btnToggleVi').textContent = open ? 'Ẩn đáp án' : 'Hiện đáp án';
 };
 
 queue = currentItems();

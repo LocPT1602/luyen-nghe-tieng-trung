@@ -667,6 +667,8 @@ function renderPlayer(){
     audio.pause();
     audio.setAttribute('src', d.audio);
     audio.load();
+    document.getElementById('apCur').textContent = '0:00';
+    document.getElementById('apFill').style.width = '0%';
   }
   updateRecArea(d.audio);
   document.getElementById('playerEnd').style.display = 'none';
@@ -685,7 +687,13 @@ function playCurrent(){
   const d = curSentence();
   if(!d) return;
   playing = true;
-  audio.play().catch(()=>{ playing = false; setPlayButton(false); });
+  const tryPlay = ()=>{
+    if(!playing) return;
+    const p = audio.play();
+    if(p) p.catch(()=>{ playing = false; setPlayButton(false); });
+  };
+  if(audio.readyState < 2){ audio.addEventListener('canplay', tryPlay, { once:true }); }
+  else tryPlay();
   markPlayed(d.audio);
   setPlayButton(true);
 }
@@ -904,8 +912,9 @@ function stopRec(){
 
 // --- wiring: one persistent audio element ---
 const audioEl = document.getElementById('playerAudio');
-audioEl.addEventListener('play', ()=>{ const d = curSentence(); if(d) markPlayed(d.audio); setPlayButton(true); });
+audioEl.addEventListener('play', ()=>{ const d = curSentence(); if(d) markPlayed(d.audio); playing = true; setPlayButton(true); });
 audioEl.addEventListener('pause', ()=>{ if(!audioEl.ended){ playing = false; setPlayButton(false); } });
+audioEl.addEventListener('error', ()=>{ playing = false; setPlayButton(false); });
 audioEl.addEventListener('ended', ()=>{
   playing = false;
   if(repeatOne){

@@ -95,6 +95,7 @@ button.primary:hover{background:#0f3d21}
 .profile-row{margin:0 0 8px;font-size:.95em;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .profile-row button{padding:5px 12px;font-size:.92em;margin:0}
 .profile-input{padding:6px 12px;border-radius:999px;border:1px solid #cbd5d1;font-size:.95em;color:var(--ink);background:#fff}
+.btn-guide-reset{font-size:.85em;color:var(--muted);padding:5px 12px}
 .progress{color:var(--muted);font-size:.95em;margin:10px 0 4px}
 .progress-track{height:8px;background:#e5e0d5;border-radius:99px;overflow:hidden;margin:2px 0 12px}
 #progressBar{height:100%;background:var(--green);width:0%;border-radius:99px;transition:width .3s ease}
@@ -125,6 +126,7 @@ button.primary:hover{background:#0f3d21}
 <p><b>Cách học:</b> nghe câu tiếng Trung rồi tự dịch sang tiếng Việt, bấm “Đáp án” để đối chiếu. File nghe chỉ có tiếng Trung. Mỗi bài lấy 2 dạng trong phần Đáp án tham khảo: “Dịch các câu sau” (II) và “Nghe và dịch các câu sau” (IV).</p>
 <p><b>Chấm điểm:</b> bấm “🎙 Ghi âm đáp án” rồi nói câu dịch tiếng Việt — trình duyệt tự chấm bằng nhận diện giọng nói, khớp từ 70% trở lên được +10 điểm, đúng liên tiếp tăng chuỗi, 100 điểm lên 1 cấp.</p>
 <p><b>Ấp trứng:</b> nghe hết các câu trong 1 bài, trứng nứt dần rồi nở ra 1 con vật nhỏ bí ẩn — đủ 6 bài là đủ bộ sưu tập. Con vật nở ra cần cho ăn mỗi ngày — 2 ngày không cho ăn là nó chết!</p>
+<p><button id="btnGameResetGuide" class="btn-guide-reset">↺ Đặt lại toàn bộ tiến độ (điểm, trứng, thú cưng)</button></p>
 </details>
 <div id="lessonPicker"></div>
 <div id="statusFilter" class="status-filter"></div>
@@ -279,6 +281,23 @@ function loadProfileName(){
 function saveProfileName(n){
   try{ localStorage.setItem(PROFILE_KEY, JSON.stringify({name:n})); }catch(e){}
 }
+const GUIDE_RESET_LABEL = '↺ Đặt lại toàn bộ tiến độ (điểm, trứng, thú cưng)';
+function wireGuideReset(){
+  const b = document.getElementById('btnGameResetGuide');
+  if(!b) return;
+  b.onclick=()=>{
+    if(!resetArmed){
+      resetArmed = true;
+      b.textContent = 'Bấm lại để xóa hết';
+      resetTimer = setTimeout(()=>{ resetArmed = false; b.textContent = GUIDE_RESET_LABEL; }, 5000);
+    } else {
+      clearTimeout(resetTimer);
+      resetArmed = false;
+      game={points:0,streak:0,bestStreak:0}; correctSet=new Set(); played.clear(); hatched={}; saveGame(); renderGameBar(); refreshPlayerBadges(); updateProgress();
+      b.textContent = GUIDE_RESET_LABEL;
+    }
+  };
+}
 function renderProfile(){
   const row = document.getElementById('profileRow');
   if(!row) return;
@@ -391,20 +410,7 @@ function renderGameBar(){
     + '<span class="game-next">còn '+(100-intoLvl)+' điểm lên cấp '+(lvl+1)+'</span></div>'
     + '<div class="game-track"><div class="game-fill" style="width:'+intoLvl+'%"></div></div>'
     + coll
-    + '</div>'
-    + '<button class="game-reset" id="btnGameReset" title="Xóa điểm và bắt đầu lại">Đặt lại</button>';
-  const b = document.getElementById('btnGameReset');
-  if(b) b.onclick=()=>{
-    if(!resetArmed){
-      resetArmed = true;
-      b.textContent = 'Bấm lại để xóa hết';
-      resetTimer = setTimeout(()=>{ resetArmed = false; renderGameBar(); }, 5000);
-    } else {
-      clearTimeout(resetTimer);
-      resetArmed = false;
-      game={points:0,streak:0,bestStreak:0}; correctSet=new Set(); played.clear(); hatched={}; saveGame(); renderGameBar(); refreshPlayerBadges(); updateProgress();
-    }
-  };
+    + '</div>';
   const fb = document.getElementById('btnFeed');
   if(fb) fb.onclick=()=>{ const h = hatched[key]; if(h){ h.fed = Date.now(); saveGame(); renderGameBar(); } };
   const rb = document.getElementById('btnRehatch');
@@ -858,6 +864,7 @@ document.getElementById('btnVi').onclick=()=>{
 try{ ((JSON.parse(localStorage.getItem(GAME_KEY) || 'null') || {}).listened || []).forEach(a=>played.add(a)); }catch(e){}
 queue = currentItems();
 renderProfile();
+wireGuideReset();
 renderPicker();
 renderPlayer();
 renderGameBar();

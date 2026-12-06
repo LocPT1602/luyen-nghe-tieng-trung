@@ -19,8 +19,9 @@ button:active{transform:scale(.97)}
 button.active{background:var(--green);color:#fff;border-color:var(--green)}
 button.primary{background:var(--green);color:#fff;border-color:var(--green)}
 button.primary:hover{background:#0f3d21}
-#lessonPicker{display:flex;flex-wrap:wrap;margin:10px 0 4px}
-#lessonPicker button{margin:4px 6px 4px 0}
+#lessonPicker{padding:8px 10px;border-radius:10px;border:1px solid #cbd5d1;background:#fff;font-size:.95em;max-width:100%}
+.lesson-row{display:flex;align-items:center;gap:8px;margin:10px 0 4px}
+.lesson-row label{font-weight:600;color:var(--muted);white-space:nowrap}
 .status-filter{display:flex;flex-wrap:wrap;margin:10px 0 2px}
 .status-filter button{margin:4px 6px 4px 0}
 .warn-banner{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:.95em}
@@ -105,9 +106,8 @@ button.primary:hover{background:#0f3d21}
 @media (max-width:640px){
   body{padding:14px 12px 40px}
   h1{font-size:1.35em}
-  #lessonPicker{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-  #lessonPicker::-webkit-scrollbar{display:none}
-  #lessonPicker button{flex:0 0 auto}
+  .lesson-row{flex-wrap:wrap}
+  #lessonPicker{flex:1;min-width:0}
   .status-filter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .status-filter::-webkit-scrollbar{display:none}
   .status-filter button{flex:0 0 auto}
@@ -130,7 +130,7 @@ button.primary:hover{background:#0f3d21}
 <p><button id="btnGameResetGuide" class="btn-guide-reset">↺ Đặt lại toàn bộ tiến độ (điểm, trứng, thú cưng)</button></p>
 <p><button id="btnBackup" class="btn-guide-reset">⬇ Sao lưu dữ liệu</button> <button id="btnRestore" class="btn-guide-reset">⬆ Khôi phục dữ liệu</button><input type="file" id="fileRestore" accept="application/json,.json" style="display:none"></p>
 </details>
-<div id="lessonPicker"></div>
+<div class="lesson-row"><label for="lessonPicker">Bài:</label><select id="lessonPicker" aria-label="Chọn bài"></select></div>
 <div id="statusFilter" class="status-filter"></div>
 <div id="recWarning" class="warn-banner" style="display:none">⚠️ Đã ghi âm <span class="warn-count">0</span> câu trong phiên này — bản ghi chỉ giữ trong lúc mở trang, tải lại trang sẽ mất.</div>
 <div class="player" id="player">
@@ -507,16 +507,16 @@ function renderPicker(){
   const el = document.getElementById('lessonPicker');
   const counts = {};
   DATA.forEach(d=>{counts[d.lesson]=(counts[d.lesson]||0)+1;});
-  let h = '<button data-scope="all" class="'+(scope==='all'?'active':'')+'">Tất cả các bài ('+DATA.length+' câu)</button>';
+  let h = '<option value="all"'+(scope==='all'?' selected':'')+'>Tất cả các bài ('+DATA.length+' câu)</option>';
   Object.keys(LESSONS).forEach(k=>{
-    h += '<button data-scope="'+k+'" class="'+(scope===+k?'active':'')+'">'+LESSONS[k]+' ('+counts[k]+' câu)</button>';
+    h += '<option value="'+k+'"'+(scope===+k?' selected':'')+'>'+LESSONS[k]+' ('+counts[k]+' câu)</option>';
   });
   el.innerHTML = h;
-  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    scope = b.dataset.scope==='all' ? 'all' : +b.dataset.scope;
+  el.onchange=()=>{
+    scope = el.value==='all' ? 'all' : +el.value;
     queue = currentItems(); current = -1; shuffled = false; atEnd = false;
     renderPicker(); renderPlayer(); updateProgress();
-  });
+  };
 }
 
 function renderStatusFilter(){

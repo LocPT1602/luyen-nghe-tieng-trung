@@ -151,6 +151,8 @@ function saveGame(){
   try{ localStorage.setItem(GAME_KEY, JSON.stringify({points:game.points, streak:game.streak, bestStreak:game.bestStreak, correct:[...correctSet]})); }catch(e){}
 }
 function levelOf(p){ return Math.floor(p/100)+1; }
+let resetArmed = false;
+let resetTimer = null;
 function renderGameBar(){
   const el = document.getElementById('gameBar');
   if(!el) return;
@@ -163,7 +165,17 @@ function renderGameBar(){
     + '<button class="game-reset" id="btnGameReset" title="Xóa điểm và bắt đầu lại">Đặt lại</button>'
     + '<div class="game-track"><div class="game-fill" style="width:'+intoLvl+'%"></div></div>';
   const b = document.getElementById('btnGameReset');
-  if(b) b.onclick=()=>{ if(confirm('Xóa hết điểm, chuỗi và các câu đã đúng để chơi lại từ đầu?')){ game={points:0,streak:0,bestStreak:0}; correctSet=new Set(); saveGame(); renderGameBar(); refreshPlayerBadges(); updateProgress(); } };
+  if(b) b.onclick=()=>{
+    if(!resetArmed){
+      resetArmed = true;
+      b.textContent = 'Bấm lại để xóa hết điểm';
+      resetTimer = setTimeout(()=>{ resetArmed = false; renderGameBar(); }, 5000);
+    } else {
+      clearTimeout(resetTimer);
+      resetArmed = false;
+      game={points:0,streak:0,bestStreak:0}; correctSet=new Set(); saveGame(); renderGameBar(); refreshPlayerBadges(); updateProgress();
+    }
+  };
 }
 function normWords(s){
   return (s||'').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim().split(' ').filter(Boolean);
@@ -367,7 +379,7 @@ function recAreaHtml(audio){
     } else if(r.needManual){
       h += '<div class="verdict bad">Trình duyệt này không chấm được giọng nói — tự chấm nhé.<br><button class="btn-mark-correct" data-rec="'+audio+'">✓ Đúng (+10)</button> <button class="btn-mark-wrong" data-rec="'+audio+'">✗ Sai</button></div>';
     } else if(r.noSpeech){
-      h += '<div class="verdict bad">Không nghe được giọng nói. Thử ghi lại, hoặc bấm ✓ nếu lộc thấy mình dịch đúng.<br><button class="btn-override" data-rec="'+audio+'">✓ Tôi dịch đúng rồi (+10)</button></div>';
+      h += '<div class="verdict bad">Không nghe được giọng nói. Thử ghi lại, hoặc bấm ✓ nếu bạn thấy mình dịch đúng.<br><button class="btn-override" data-rec="'+audio+'">✓ Tôi dịch đúng rồi (+10)</button></div>';
     } else {
       h += '<div class="verdict bad">✗ Chưa đúng · khớp ' + Math.round((r.score||0)*100) + '% (cần ≥70%)' + (r.heard ? '<span class="heard">Nghe được: “'+escHtml(r.heard)+'”</span>' : '') + '<br><button class="btn-override" data-rec="'+audio+'">✓ Tôi dịch đúng rồi (+10)</button></div>';
     }

@@ -124,7 +124,7 @@ button.primary:hover{background:#0f3d21}
 <div id="profileRow" class="profile-row"></div>
 <p class="hint">Nghe câu tiếng Trung rồi tự dịch sang tiếng Việt — 238 câu từ Sách Kỹ Năng Biên Phiên Dịch Trung – Việt, Tập 1.</p>
 <details class="guide"><summary>📖 Hướng dẫn &amp; trò chơi</summary>
-<p><b>Cách học:</b> nghe câu tiếng Trung rồi tự dịch sang tiếng Việt, bấm “Đáp án” để đối chiếu. File nghe chỉ có tiếng Trung. Mỗi bài lấy 2 dạng trong phần Đáp án tham khảo: “Dịch các câu sau” (II) và “Nghe và dịch các câu sau” (IV).</p>
+<p><b>Cách học:</b> nghe câu tiếng Trung rồi tự dịch sang tiếng Việt, bấm “Đáp án” để đối chiếu. Nghe hết 1 câu sẽ tự chuyển sang câu tiếp theo; bấm “🔁 Lặp lại” để nghe đi nghe lại 1 câu cho tới khi hiểu. File nghe chỉ có tiếng Trung. Mỗi bài lấy 2 dạng trong phần Đáp án tham khảo: “Dịch các câu sau” (II) và “Nghe và dịch các câu sau” (IV).</p>
 <p><b>Chấm điểm:</b> bấm “🎙 Ghi âm đáp án” rồi nói câu dịch tiếng Việt — trình duyệt tự chấm bằng nhận diện giọng nói, khớp từ 70% trở lên được +10 điểm, đúng liên tiếp tăng chuỗi, 100 điểm lên 1 cấp.</p>
 <p><b>Ấp trứng:</b> nghe hết các câu trong 1 bài, trứng nứt dần rồi nở ra 1 con vật nhỏ bí ẩn — đủ 6 bài là đủ bộ sưu tập. Con vật nở ra cần cho ăn mỗi ngày — 2 ngày không cho ăn là nó chết!</p>
 <p><button id="btnGameResetGuide" class="btn-guide-reset">↺ Đặt lại toàn bộ tiến độ (điểm, trứng, thú cưng)</button></p>
@@ -155,7 +155,7 @@ button.primary:hover{background:#0f3d21}
   <div class="player-controls">
     <button id="btnShuffle">🔀 Xáo trộn</button>
     <button id="btnReset">↺ Thứ tự gốc</button>
-    <button id="btnToggleVi">Hiện đáp án</button>
+    <button id="btnRepeat">🔁 Lặp lại</button>
   </div>
   <div class="player-rec">
     <div class="rec" id="playerRec"></div>
@@ -173,7 +173,7 @@ let current = -1;            // vị trí câu đang hiển thị trong queue
 let playing = false;         // đang phát liên tục (tự chuyển câu)
 let shuffled = false;
 let atEnd = false;           // đã phát hết bài
-let showVi = false;
+let repeatOne = false;       // lặp lại câu đang nghe
 let played = new Set();
 let statusFilter = 'all';    // 'all' | 'unplayed' | 'played' | 'recorded'
 let openVi = new Set();
@@ -589,7 +589,7 @@ function renderPlayer(){
     updateProgress();
     return;
   }
-  const viOpen = showVi || openVi.has(d.audio);
+  const viOpen = openVi.has(d.audio);
   document.getElementById('playerTag').textContent = d.section+'-'+d.book_no+' · '+sectionLabel(d);
   refreshPlayerBadges();
   const vi = document.getElementById('playerVi');
@@ -599,7 +599,6 @@ function renderPlayer(){
   const btnVi = document.getElementById('btnVi');
   btnVi.classList.toggle('open', viOpen);
   btnVi.textContent = viOpen ? 'Ẩn đáp án' : 'Đáp án';
-  document.getElementById('btnToggleVi').textContent = viOpen ? 'Ẩn đáp án' : 'Hiện đáp án';
   if(audio.getAttribute('src') !== d.audio){
     audio.pause();
     audio.setAttribute('src', d.audio);
@@ -847,6 +846,11 @@ audioEl.addEventListener('play', ()=>{ const d = curSentence(); if(d) markPlayed
 audioEl.addEventListener('pause', ()=>{ if(!audioEl.ended){ playing = false; setPlayButton(false); } });
 audioEl.addEventListener('ended', ()=>{
   playing = false;
+  if(repeatOne){
+    audioEl.currentTime = 0;
+    playCurrent();
+    return;
+  }
   if(current+1 < queue.length){
     goTo(current+1, true);
   } else {
@@ -878,15 +882,9 @@ document.getElementById('btnReset').onclick=()=>{
   if(playing) playCurrent();
 };
 document.getElementById('sentenceSelect').onchange=(e)=>{ goTo(+e.target.value, playing); };
-document.getElementById('btnToggleVi').onclick=(e)=>{
-  showVi = !showVi;
-  const d = curSentence();
-  const open = showVi || (d && openVi.has(d.audio));
-  document.getElementById('playerVi').classList.toggle('show', !!open);
-  const btnVi = document.getElementById('btnVi');
-  btnVi.classList.toggle('open', !!open);
-  btnVi.textContent = open ? 'Ẩn đáp án' : 'Đáp án';
-  e.target.textContent = open ? 'Ẩn đáp án' : 'Hiện đáp án';
+document.getElementById('btnRepeat').onclick=(e)=>{
+  repeatOne = !repeatOne;
+  e.currentTarget.classList.toggle('active', repeatOne);
 };
 document.getElementById('btnVi').onclick=()=>{
   const d = curSentence();
@@ -898,7 +896,6 @@ document.getElementById('btnVi').onclick=()=>{
   const btnVi = document.getElementById('btnVi');
   btnVi.classList.toggle('open', open);
   btnVi.textContent = open ? 'Ẩn đáp án' : 'Đáp án';
-  document.getElementById('btnToggleVi').textContent = open ? 'Ẩn đáp án' : 'Hiện đáp án';
 };
 
 try{ ((JSON.parse(localStorage.getItem(GAME_KEY) || 'null') || {}).listened || []).forEach(a=>played.add(a)); }catch(e){}

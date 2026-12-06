@@ -92,6 +92,9 @@ button.primary:hover{background:#0f3d21}
 .guide{color:var(--muted);font-size:.95em;margin:0 0 12px}
 .guide summary{cursor:pointer;color:var(--text);font-weight:600;list-style-position:inside}
 .guide p{margin:6px 0}
+.profile-row{margin:0 0 8px;font-size:.95em;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.profile-row button{padding:5px 12px;font-size:.92em;margin:0}
+.profile-input{padding:6px 12px;border-radius:999px;border:1px solid #cbd5d1;font-size:.95em;color:var(--ink);background:#fff}
 .progress{color:var(--muted);font-size:.95em;margin:10px 0 4px}
 .progress-track{height:8px;background:#e5e0d5;border-radius:99px;overflow:hidden;margin:2px 0 12px}
 #progressBar{height:100%;background:var(--green);width:0%;border-radius:99px;transition:width .3s ease}
@@ -116,6 +119,7 @@ button.primary:hover{background:#0f3d21}
 </head>
 <body>
 <h1>Luyện nghe tiếng Trung</h1>
+<div id="profileRow" class="profile-row"></div>
 <p class="hint">Nghe câu tiếng Trung rồi tự dịch sang tiếng Việt — 238 câu từ Sách Kỹ Năng Biên Phiên Dịch Trung – Việt, Tập 1.</p>
 <details class="guide"><summary>📖 Hướng dẫn &amp; trò chơi</summary>
 <p><b>Cách học:</b> nghe câu tiếng Trung rồi tự dịch sang tiếng Việt, bấm “Đáp án” để đối chiếu. File nghe chỉ có tiếng Trung. Mỗi bài lấy 2 dạng trong phần Đáp án tham khảo: “Dịch các câu sau” (II) và “Nghe và dịch các câu sau” (IV).</p>
@@ -267,6 +271,58 @@ function rehatch(key){
   items.forEach(d=>played.delete(d.audio));
   delete hatched[key];
   saveGame(); renderGameBar(); refreshPlayerBadges(); updateProgress();
+}
+const PROFILE_KEY = 'luyenNgheProfileV1';
+function loadProfileName(){
+  try{ return (JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null') || {}).name || ''; }catch(e){ return ''; }
+}
+function saveProfileName(n){
+  try{ localStorage.setItem(PROFILE_KEY, JSON.stringify({name:n})); }catch(e){}
+}
+function renderProfile(){
+  const row = document.getElementById('profileRow');
+  if(!row) return;
+  row.innerHTML = '';
+  const name = loadProfileName();
+  if(!name){
+    const b = document.createElement('button');
+    b.textContent = '👤 Đặt tên hiển thị';
+    b.onclick = ()=>showProfileEditor('');
+    row.appendChild(b);
+    return;
+  }
+  const hi = document.createElement('span');
+  hi.textContent = '👋 Xin chào, ';
+  const nm = document.createElement('b');
+  nm.textContent = name;
+  const edit = document.createElement('button');
+  edit.textContent = '✏️ Đổi tên';
+  edit.onclick = ()=>showProfileEditor(name);
+  row.appendChild(hi); row.appendChild(nm); row.appendChild(edit);
+}
+function showProfileEditor(current){
+  const row = document.getElementById('profileRow');
+  row.innerHTML = '';
+  const inp = document.createElement('input');
+  inp.className = 'profile-input';
+  inp.type = 'text';
+  inp.placeholder = 'Tên của bạn (vd: Lộc)';
+  inp.maxLength = 30;
+  inp.value = current || '';
+  const save = document.createElement('button');
+  save.className = 'primary';
+  save.textContent = 'Lưu';
+  const cancel = document.createElement('button');
+  cancel.textContent = 'Hủy';
+  const doSave = ()=>{
+    saveProfileName(inp.value.trim());
+    renderProfile();
+  };
+  save.onclick = doSave;
+  inp.onkeydown = (e)=>{ if(e.key === 'Enter') doSave(); if(e.key === 'Escape') renderProfile(); };
+  cancel.onclick = renderProfile;
+  row.appendChild(inp); row.appendChild(save); row.appendChild(cancel);
+  inp.focus();
 }
 let petPhase = false;
 let petTimer = null;
@@ -801,6 +857,7 @@ document.getElementById('btnVi').onclick=()=>{
 
 try{ ((JSON.parse(localStorage.getItem(GAME_KEY) || 'null') || {}).listened || []).forEach(a=>played.add(a)); }catch(e){}
 queue = currentItems();
+renderProfile();
 renderPicker();
 renderPlayer();
 renderGameBar();

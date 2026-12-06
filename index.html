@@ -48,6 +48,21 @@ button.primary:hover{background:#0f3d21}
 .verdict.bad{background:#fef3c7;border:1px solid #fcd34d;color:#92400e}
 .verdict .heard{display:block;margin-top:4px;color:var(--muted);font-size:.9em}
 .heard-live{display:block;margin-top:6px;color:var(--muted);font-size:.9em;min-height:1.2em}
+.egg-wrap{display:flex;flex-direction:column;align-items:center;gap:2px}
+.egg-progress{font-size:.85em;color:var(--muted);text-align:center}
+.egg-wobble{animation:wobble 1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes wobble{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.egg-hatched{display:flex;flex-direction:column;align-items:center;gap:2px}
+.egg-animal{font-size:56px;line-height:1;animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+.egg-name{font-size:.85em;font-weight:600;color:var(--green);text-align:center}
+.game-info{flex:1 1 200px;display:flex;flex-direction:column;gap:6px}
+.game-scores{display:flex;gap:10px;flex-wrap:wrap}
+.collection{font-size:.9em;color:var(--muted)}
+.collection span{margin-right:6px}
+.hatch-banner{display:flex;align-items:center;gap:12px;background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:.95em}
+.hatch-emoji{font-size:44px;line-height:1;animation:pop .5s ease}
+.hatch-close{margin-left:auto;padding:6px 12px;font-size:.9em}
 .zh{font-size:1.5em;line-height:1.8;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;margin:10px 0}
 .vi{color:#374151;display:none;margin-top:6px;background:#f4f7f4;border-radius:8px;padding:6px 10px}
 .vi.show{display:block}
@@ -89,7 +104,7 @@ button.primary:hover{background:#0f3d21}
 </head>
 <body>
 <h1>Luyện nghe tiếng Trung</h1>
-<p class="hint">Sách: Kỹ Năng Biên Phiên Dịch Trung – Việt, Việt – Trung thực chiến, Tập 1. Mỗi bài lấy 2 dạng trong phần Đáp án tham khảo: “Dịch các câu sau” (II) và “Nghe và dịch các câu sau” (IV). File nghe chỉ có tiếng Trung. Nghe câu tiếng Trung rồi tự dịch sang tiếng Việt, bấm “Đáp án” để đối chiếu. Trò chơi: bấm “🎙 Ghi âm đáp án” rồi nói câu dịch tiếng Việt — trình duyệt tự chấm bằng nhận diện giọng nói, khớp từ 70% trở lên được +10 điểm, đúng liên tiếp tăng chuỗi, 100 điểm lên 1 cấp.</p>
+<p class="hint">Sách: Kỹ Năng Biên Phiên Dịch Trung – Việt, Việt – Trung thực chiến, Tập 1. Mỗi bài lấy 2 dạng trong phần Đáp án tham khảo: “Dịch các câu sau” (II) và “Nghe và dịch các câu sau” (IV). File nghe chỉ có tiếng Trung. Nghe câu tiếng Trung rồi tự dịch sang tiếng Việt, bấm “Đáp án” để đối chiếu. Trò chơi: bấm “🎙 Ghi âm đáp án” rồi nói câu dịch tiếng Việt — trình duyệt tự chấm bằng nhận diện giọng nói, khớp từ 70% trở lên được +10 điểm, đúng liên tiếp tăng chuỗi, 100 điểm lên 1 cấp. Trò chơi ấp trứng: nghe hết các câu trong 1 bài, trứng nứt dần rồi nở ra 1 con vật nhỏ bí ẩn — đủ 6 bài là đủ bộ sưu tập.</p>
 <div id="lessonPicker"></div>
 <div id="statusFilter" class="status-filter"></div>
 <div id="recWarning" class="warn-banner" style="display:none">⚠️ Đã ghi âm <span class="warn-count">0</span> câu trong phiên này — bản ghi chỉ giữ trong lúc mở trang, tải lại trang sẽ mất.</div>
@@ -102,6 +117,7 @@ button.primary:hover{background:#0f3d21}
     <select id="sentenceSelect" aria-label="Chọn câu"></select>
   </div>
   <div class="game-bar" id="gameBar"></div>
+  <div class="hatch-banner" id="hatchBanner" style="display:none"></div>
   <div class="player-tags"><span class="tag" id="playerTag"></span><span class="badges" id="playerBadges"></span></div>
   <div class="zh" id="playerZh"></div>
   <div class="vi" id="playerVi"></div>
@@ -148,32 +164,113 @@ let correctSet = new Set();
 try{ (JSON.parse(localStorage.getItem(GAME_KEY) || 'null') || {}).correct.forEach(a=>correctSet.add(a)); }catch(e){}
 let recResults = {};   // audio -> {heard, score, correct, method, awarded, needManual, noSpeech}
 function saveGame(){
-  try{ localStorage.setItem(GAME_KEY, JSON.stringify({points:game.points, streak:game.streak, bestStreak:game.bestStreak, correct:[...correctSet]})); }catch(e){}
+  try{ localStorage.setItem(GAME_KEY, JSON.stringify({points:game.points, streak:game.streak, bestStreak:game.bestStreak, correct:[...correctSet], listened:[...played], hatched:hatched})); }catch(e){}
 }
+const ANIMALS = [
+  {e:'🐣', n:'Gà con'},
+  {e:'🐢', n:'Rùa con'},
+  {e:'🐉', n:'Rồng con'},
+  {e:'🦊', n:'Cáo con'},
+  {e:'🐼', n:'Gấu trúc con'},
+  {e:'🐰', n:'Thỏ con'},
+  {e:'🐧', n:'Chim cánh cụt con'},
+  {e:'🦄', n:'Kỳ lân con'},
+  {e:'🐸', n:'Ếch con'},
+  {e:'🦉', n:'Cú con'},
+  {e:'🐱', n:'Mèo con'},
+  {e:'🐶', n:'Cún con'}
+];
+let hatched = {};
+try{ hatched = (JSON.parse(localStorage.getItem(GAME_KEY) || 'null') || {}).hatched || {}; }catch(e){}
 function levelOf(p){ return Math.floor(p/100)+1; }
 let resetArmed = false;
 let resetTimer = null;
+function eggInfo(){
+  const items = scopeItems();
+  const done = items.filter(d=>played.has(d.audio)).length;
+  return {done:done, total:items.length};
+}
+function eggSVG(stage){
+  const cracks = {
+    1: '<path d="M60 10 L56 26 L64 34" />',
+    2: '<path d="M60 10 L56 26 L64 34 L58 48 L66 58" /><path d="M60 26 L50 34" />',
+    3: '<path d="M60 10 L56 26 L64 34 L58 48 L66 58 L60 72 L70 84" /><path d="M60 26 L50 34" /><path d="M62 48 L74 54" />',
+    4: '<path d="M60 10 L56 26 L64 34 L58 48 L66 58 L60 72 L70 84 L62 98 L72 108" /><path d="M60 26 L50 34" /><path d="M62 48 L74 54" /><path d="M66 72 L78 78" />'
+  };
+  let inner = '';
+  if(stage>=1) inner += cracks[Math.min(stage,4)];
+  if(stage>=4) inner += '<circle cx="52" cy="62" r="3.2" fill="#1f2937"/><circle cx="68" cy="62" r="3.2" fill="#1f2937"/><circle cx="53" cy="61" r="1" fill="#fff"/><circle cx="69" cy="61" r="1" fill="#fff"/>';
+  const wob = stage>=4 ? ' class="egg-wobble"' : '';
+  return '<svg viewBox="0 0 120 132" width="84" height="92"'+wob+'><defs><radialGradient id="eggGrad" cx="40%" cy="30%"><stop offset="0%" stop-color="#fffbe8"/><stop offset="100%" stop-color="#ffe9b0"/></radialGradient></defs><path d="M60 8 C86 8 102 44 102 74 C102 106 84 124 60 124 C36 124 18 106 18 74 C18 44 34 8 60 8 Z" fill="url(#eggGrad)" stroke="#e0c98f" stroke-width="2"/><g stroke="#8a6d3b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">'+inner+'</g></svg>';
+}
+function checkHatches(){
+  const keys = Object.keys(LESSONS).concat(['all']);
+  keys.forEach(k=>{
+    if(hatched[k]!=null) return;
+    const items = k==='all' ? DATA : DATA.filter(d=>d.lesson===+k);
+    if(!items.length) return;
+    const done = items.filter(d=>played.has(d.audio)).length;
+    if(done>=items.length){
+      const idx = Math.floor(Math.random()*ANIMALS.length);
+      hatched[k]=idx;
+      saveGame();
+      const label = k==='all' ? 'Tất cả các bài' : LESSONS[k];
+      showHatchBanner(label, ANIMALS[idx]);
+    }
+  });
+}
+function showHatchBanner(label, a){
+  const el = document.getElementById('hatchBanner');
+  if(!el) return;
+  el.innerHTML = '<div class="hatch-emoji">'+a.e+'</div><div><b>🎉 Trứng '+label+' đã nở!</b><br>Bạn nhận được: <b>'+a.e+' '+a.n+'</b></div><button class="hatch-close" id="btnHatchClose">Đóng</button>';
+  el.style.display = '';
+  const c = document.getElementById('btnHatchClose');
+  if(c) c.onclick=()=>{ el.style.display='none'; };
+}
 function renderGameBar(){
   const el = document.getElementById('gameBar');
   if(!el) return;
   const lvl = levelOf(game.points);
   const intoLvl = game.points % 100;
-  el.innerHTML = '<span class="game-score">⭐ <b>'+game.points+'</b> điểm</span>'
+  const info = eggInfo();
+  const pct = info.total ? Math.round(info.done/info.total*100) : 0;
+  const key = scope==='all' ? 'all' : String(scope);
+  const animal = hatched[key];
+  const scopeLabel = scope==='all' ? 'Tất cả các bài' : LESSONS[scope];
+  let eggHtml;
+  if(animal!=null){
+    const a = ANIMALS[animal];
+    eggHtml = '<div class="egg-hatched"><div class="egg-animal">'+a.e+'</div><div class="egg-name">'+a.n+' · '+scopeLabel+'</div></div>';
+  } else {
+    const stage = pct>=75 ? 4 : pct>=50 ? 3 : pct>=25 ? 2 : pct>0 ? 1 : 0;
+    eggHtml = '<div class="egg-wrap">'+eggSVG(stage)+'<div class="egg-progress">🥚 '+scopeLabel+' — đã nghe '+info.done+'/'+info.total+' · nứt '+pct+'%</div></div>';
+  }
+  let coll = '<div class="collection">Bộ sưu tập: ';
+  Object.keys(LESSONS).forEach(k=>{
+    const a = hatched[k];
+    coll += a!=null ? '<span title="'+LESSONS[k]+'">'+ANIMALS[a].e+' B'+k+'</span> ' : '<span title="'+LESSONS[k]+' chưa nở">🥚 B'+k+'</span> ';
+  });
+  coll += '</div>';
+  el.innerHTML = eggHtml
+    + '<div class="game-info">'
+    + '<div class="game-scores"><span class="game-score">⭐ <b>'+game.points+'</b> điểm</span>'
     + '<span class="game-score">🔥 Chuỗi <b>'+game.streak+'</b></span>'
     + '<span class="game-score">🏅 Cấp <b>'+lvl+'</b></span>'
-    + '<span class="game-next">còn '+(100-intoLvl)+' điểm lên cấp '+(lvl+1)+'</span>'
-    + '<button class="game-reset" id="btnGameReset" title="Xóa điểm và bắt đầu lại">Đặt lại</button>'
-    + '<div class="game-track"><div class="game-fill" style="width:'+intoLvl+'%"></div></div>';
+    + '<span class="game-next">còn '+(100-intoLvl)+' điểm lên cấp '+(lvl+1)+'</span></div>'
+    + '<div class="game-track"><div class="game-fill" style="width:'+intoLvl+'%"></div></div>'
+    + coll
+    + '</div>'
+    + '<button class="game-reset" id="btnGameReset" title="Xóa điểm và bắt đầu lại">Đặt lại</button>';
   const b = document.getElementById('btnGameReset');
   if(b) b.onclick=()=>{
     if(!resetArmed){
       resetArmed = true;
-      b.textContent = 'Bấm lại để xóa hết điểm';
+      b.textContent = 'Bấm lại để xóa hết';
       resetTimer = setTimeout(()=>{ resetArmed = false; renderGameBar(); }, 5000);
     } else {
       clearTimeout(resetTimer);
       resetArmed = false;
-      game={points:0,streak:0,bestStreak:0}; correctSet=new Set(); saveGame(); renderGameBar(); refreshPlayerBadges(); updateProgress();
+      game={points:0,streak:0,bestStreak:0}; correctSet=new Set(); played.clear(); hatched={}; saveGame(); renderGameBar(); refreshPlayerBadges(); updateProgress();
     }
   };
 }
@@ -346,7 +443,7 @@ function pauseCurrent(){
 function markPlayed(audio){
   const first = !played.has(audio);
   played.add(audio);
-  if(first) refreshPlayerBadges();
+  if(first){ refreshPlayerBadges(); saveGame(); }
   updateProgress();
 }
 function updateProgress(){
@@ -358,6 +455,8 @@ function updateProgress(){
   const bar = document.getElementById('progressBar');
   if(bar) bar.style.width = (total ? Math.round(done/total*100) : 0) + '%';
   renderStatusFilter();
+  checkHatches();
+  renderGameBar();
 }
 function updateRecWarning(){
   const el = document.getElementById('recWarning');
@@ -608,6 +707,7 @@ document.getElementById('btnVi').onclick=()=>{
   document.getElementById('btnToggleVi').textContent = open ? 'Ẩn đáp án' : 'Hiện đáp án';
 };
 
+try{ ((JSON.parse(localStorage.getItem(GAME_KEY) || 'null') || {}).listened || []).forEach(a=>played.add(a)); }catch(e){}
 queue = currentItems();
 renderPicker();
 renderPlayer();

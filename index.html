@@ -38,27 +38,42 @@ button.primary:hover{background:#0f3d21}
 .badge.done{background:#dcfce7;color:#166534}
 .badge.rec{background:#fee2e2;color:#991b1b}
 .badge.star{background:#fef3c7;color:#92400e}
-.game-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--green-soft);border:1px solid #bbf7d0;border-radius:12px;padding:10px 14px;margin:14px 0 4px;font-size:.95em}
-.game-score b{color:var(--green)}
-.game-next{color:var(--muted);font-size:.9em}
-.game-track{flex:1 1 100%;height:6px;background:#d1fae5;border-radius:99px;overflow:hidden}
-.game-fill{height:100%;background:var(--green-mid);border-radius:99px;transition:width .3s ease}
+.game-bar{background:#f3f4f6;border:1px solid #e5e7eb;border-radius:16px;padding:16px;margin:14px 0 4px;font-size:.95em}
+.pet-card{display:flex;flex-direction:column;gap:12px}
+.pet-head{display:flex;gap:12px;align-items:center}
+.pet-avatar{width:64px;height:64px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;position:relative}
+.pet-avatar svg{width:48px;height:auto}
+.pet-avatar .egg-animal{font-size:44px}
+.pet-id{min-width:0}
+.pet-name{font-weight:700;font-size:1.1em}
+.pet-sub{color:var(--muted);font-size:.9em;margin-top:2px}
+.pet-level{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.lvl-pill{background:#dcfce7;color:#166534;font-size:.8em;font-weight:700;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.lvl-next{color:var(--muted);font-size:.85em}
+.pet-xpwrap{display:flex;flex-direction:column;gap:6px}
+.pet-xp{display:flex;justify-content:space-between;color:var(--muted);font-size:.9em}
+.pet-xpbar{height:6px;background:#e5e7eb;border-radius:99px;overflow:hidden}
+.pet-xpfill{height:100%;background:var(--green);border-radius:99px;transition:width .3s ease}
+.pet-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.pet-stat{background:#fff;border-radius:12px;padding:12px 6px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.pet-stat b{font-size:1.3em}
+.pet-stat span{color:var(--muted);font-size:.85em}
+.pet-care{background:#fff;border-radius:12px;padding:12px 14px}
+.pet-care-head{display:flex;justify-content:space-between;align-items:center;font-weight:600;gap:8px}
+.care-pill{background:#dcfce7;color:#166534;font-size:.8em;font-weight:700;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.care-pill.hungry{background:#fee2e2;color:#b91c1c}
+.pet-care-text{color:var(--muted);font-size:.9em;margin-top:6px}
+.pet-care .btn-feed{margin-top:10px;width:100%}
 .game-reset{margin:0;padding:4px 10px;font-size:.85em}
 .verdict{margin-top:8px;border-radius:10px;padding:10px 12px;font-size:.95em}
 .verdict.good{background:#dcfce7;border:1px solid #86efac;color:#166534}
 .verdict.bad{background:#fef3c7;border:1px solid #fcd34d;color:#92400e}
 .verdict .heard{display:block;margin-top:4px;color:var(--muted);font-size:.9em}
 .heard-live{display:block;margin-top:6px;color:var(--muted);font-size:.9em;min-height:1.2em}
-.egg-wrap{display:flex;flex-direction:column;align-items:center;gap:2px}
-.egg-progress{font-size:.85em;color:var(--muted);text-align:center}
 .egg-wobble{animation:wobble 1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes wobble{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-.egg-hatched{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
 .egg-animal{font-size:56px;line-height:1;animation:pop .5s ease}
 @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
-.egg-name{font-size:.85em;font-weight:600;color:var(--green);text-align:center}
-.game-info{flex:1 1 200px;display:flex;flex-direction:column;gap:6px}
-.game-scores{display:flex;gap:10px;flex-wrap:wrap}
 .collection{font-size:.9em;color:var(--muted)}
 .collection span{margin-right:6px}
 .hatch-banner{display:flex;align-items:center;gap:12px;background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:.95em}
@@ -68,9 +83,6 @@ button.primary:hover{background:#0f3d21}
 .egg-animal.dead{animation:none;filter:grayscale(1);opacity:.7;cursor:default}
 .heart{position:absolute;top:0;font-size:22px;animation:floatUp .9s ease forwards;pointer-events:none}
 @keyframes floatUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-28px)}}
-.egg-hatched{position:relative}
-.egg-hunger{font-size:.85em;color:var(--muted)}
-.egg-hunger.hungry{color:#b91c1c;font-weight:700}
 .btn-feed{margin:4px 0 0;padding:6px 12px;font-size:.9em}
 .hatch-tip{color:var(--muted);font-size:.9em}
 .zh{font-size:1.5em;line-height:1.8;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;margin:10px 0}
@@ -460,19 +472,6 @@ function renderGameBar(){
   const key = scope==='all' ? 'all' : String(scope);
   const animal = hatched[key];
   const scopeLabel = scope==='all' ? 'Tất cả các bài' : LESSONS[scope];
-  let eggHtml;
-  if(animal!=null){
-    const a = ANIMALS[animal.a];
-    if(animal.dead){
-      eggHtml = '<div class="egg-hatched"><div class="egg-animal dead">💀</div><div class="egg-name">'+a.n+' · '+scopeLabel+' đã chết vì đói</div><div class="egg-hunger">Không cho ăn quá 2 ngày.</div><button class="btn-feed" id="btnRehatch">🥚 Ấp trứng mới</button></div>';
-    } else {
-      const hungry = Date.now()-(animal.fed||animal.born||Date.now()) > 24*3600*1000;
-      eggHtml = '<div class="egg-hatched"><div class="egg-animal anim-'+a.anim+'">'+a.e+'</div><div class="egg-name">'+a.n+' · '+scopeLabel+'</div><div class="egg-hunger'+(hungry?' hungry':'')+'">'+(hungry?'🍽 Đói quá! Cho ăn đi!':'😊 No · cho ăn '+fmtAgo(animal.fed||animal.born||Date.now()))+'</div><button class="btn-feed" id="btnFeed">🍽 Cho ăn</button></div>';
-    }
-  } else {
-    const stage = pct>=75 ? 4 : pct>=50 ? 3 : pct>=25 ? 2 : pct>0 ? 1 : 0;
-    eggHtml = '<div class="egg-wrap">'+eggSVG(stage)+'<div class="egg-progress">🥚 '+scopeLabel+' — đã nghe '+info.done+'/'+info.total+' · nứt '+pct+'%</div></div>';
-  }
   let coll = '<div class="collection">Bộ sưu tập: ';
   Object.keys(LESSONS).forEach(k=>{
     const h = hatched[k];
@@ -484,14 +483,35 @@ function renderGameBar(){
     }
   });
   coll += '</div>';
-  el.innerHTML = eggHtml
-    + '<div class="game-info">'
-    + '<div class="game-scores"><span class="game-score">⭐ <b>'+game.points+'</b> điểm</span>'
-    + '<span class="game-score">🔥 Chuỗi <b>'+game.streak+'</b></span>'
-    + '<span class="game-score">🏅 Cấp <b>'+lvl+'</b></span>'
-    + '<span class="game-next">còn '+(100-intoLvl)+' điểm lên cấp '+(lvl+1)+'</span></div>'
-    + '<div class="game-track"><div class="game-fill" style="width:'+intoLvl+'%"></div></div>'
+  const collCount = Object.keys(LESSONS).length;
+
+  let headHtml, careHtml;
+  if(animal!=null && animal.dead){
+    const a = ANIMALS[animal.a];
+    headHtml = '<div class="pet-head"><div class="pet-avatar"><div class="egg-animal dead">💀</div></div><div class="pet-id"><div class="pet-name">'+a.n+'</div><div class="pet-sub">Bé cưng · '+scopeLabel+'</div><div class="pet-level"><span class="lvl-pill">Cấp '+lvl+'</span><span class="lvl-next">'+(100-intoLvl)+' XP để lên cấp '+(lvl+1)+'</span></div></div></div>';
+    careHtml = '<div class="pet-care"><div class="pet-care-head"><span>🎒 Chăm sóc thú cưng</span><span class="care-pill hungry">Đã chết</span></div><div class="pet-care-text">Không cho ăn quá 2 ngày nên bé đã chết vì đói.</div><button class="btn-feed" id="btnRehatch">🥚 Ấp trứng mới</button></div>';
+  } else if(animal!=null){
+    const a = ANIMALS[animal.a];
+    const hungry = Date.now()-(animal.fed||animal.born||Date.now()) > 24*3600*1000;
+    headHtml = '<div class="pet-head"><div class="pet-avatar"><div class="egg-animal anim-'+a.anim+'">'+a.e+'</div></div><div class="pet-id"><div class="pet-name">'+a.n+'</div><div class="pet-sub">Bé cưng · '+scopeLabel+'</div><div class="pet-level"><span class="lvl-pill">Cấp '+lvl+'</span><span class="lvl-next">'+(100-intoLvl)+' XP để lên cấp '+(lvl+1)+'</span></div></div></div>';
+    careHtml = '<div class="pet-care"><div class="pet-care-head"><span>🎒 Chăm sóc thú cưng</span><span class="care-pill'+(hungry?' hungry':'')+'">'+(hungry?'Đói quá!':'Sẵn sàng')+'</span></div><div class="pet-care-text">'+(hungry?'🍽 Đói quá! Cho ăn đi!':'😊 Nó · cho ăn '+fmtAgo(animal.fed||animal.born||Date.now()))+' — Cho bé ăn để duy trì trạng thái vui vẻ.</div><button class="btn-feed" id="btnFeed">🍽 Cho ăn</button></div>';
+  } else {
+    const stage = pct>=75 ? 4 : pct>=50 ? 3 : pct>=25 ? 2 : pct>0 ? 1 : 0;
+    headHtml = '<div class="pet-head"><div class="pet-avatar">'+eggSVG(stage)+'</div><div class="pet-id"><div class="pet-name">Trứng đang ấp</div><div class="pet-sub">Bé cưng · '+scopeLabel+'</div><div class="pet-level"><span class="lvl-pill">Cấp '+lvl+'</span><span class="lvl-next">'+(100-intoLvl)+' XP để lên cấp '+(lvl+1)+'</span></div></div></div>';
+    careHtml = '<div class="pet-care"><div class="pet-care-head"><span>🥚 Ấp trứng</span><span class="care-pill">'+pct+'%</span></div><div class="pet-care-text">'+scopeLabel+' — đã nghe '+info.done+'/'+info.total+' câu · nứt '+pct+'%. Nghe hết bài để trứng nở.</div></div>';
+  }
+
+  el.innerHTML = '<div class="pet-card">'
+    + headHtml
+    + '<div class="pet-xpwrap"><div class="pet-xp"><span>Kinh nghiệm</span><span>'+intoLvl+' / 100 XP</span></div>'
+    + '<div class="pet-xpbar"><div class="pet-xpfill" style="width:'+intoLvl+'%"></div></div></div>'
+    + '<div class="pet-stats">'
+    + '<div class="pet-stat"><b>'+game.points+'</b><span>⭐ Điểm</span></div>'
+    + '<div class="pet-stat"><b>'+game.streak+'</b><span>🔥 Chuỗi ngày</span></div>'
+    + '<div class="pet-stat"><b>'+collCount+'</b><span>🥚 Bộ sưu tập</span></div>'
+    + '</div>'
     + coll
+    + careHtml
     + '</div>';
   const fb = document.getElementById('btnFeed');
   if(fb) fb.onclick=()=>{ const h = hatched[key]; if(h){ h.fed = Date.now(); saveGame(); renderGameBar(); } };

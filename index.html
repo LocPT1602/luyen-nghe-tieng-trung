@@ -52,7 +52,7 @@ button.primary:hover{background:#0f3d21}
 .egg-progress{font-size:.85em;color:var(--muted);text-align:center}
 .egg-wobble{animation:wobble 1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes wobble{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-.egg-hatched{display:flex;flex-direction:column;align-items:center;gap:2px}
+.egg-hatched{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
 .egg-animal{font-size:56px;line-height:1;animation:pop .5s ease}
 @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
 .egg-name{font-size:.85em;font-weight:600;color:var(--green);text-align:center}
@@ -63,6 +63,25 @@ button.primary:hover{background:#0f3d21}
 .hatch-banner{display:flex;align-items:center;gap:12px;background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:.95em}
 .hatch-emoji{font-size:44px;line-height:1;animation:pop .5s ease}
 .hatch-close{margin-left:auto;padding:6px 12px;font-size:.9em}
+.egg-animal{cursor:pointer}
+.egg-animal.anim-hop{animation:pop .5s ease, hop 1.2s ease-in-out .5s infinite}
+.egg-animal.anim-float{animation:pop .5s ease, floaty 2s ease-in-out .5s infinite}
+.egg-animal.anim-slide{animation:pop .5s ease, slide 1.6s ease-in-out .5s infinite}
+.egg-animal.anim-bob{animation:pop .5s ease, bob 2.4s ease-in-out .5s infinite}
+.egg-animal.dead{animation:none;filter:grayscale(1);opacity:.7;cursor:default}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes slide{0%,100%{transform:translateX(-8px)}50%{transform:translateX(8px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.egg-animal.pet{animation:petjump .6s ease}
+@keyframes petjump{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-16px) scale(1.15)}100%{transform:translateY(0) scale(1)}}
+.heart{position:absolute;top:0;font-size:22px;animation:floatUp .9s ease forwards;pointer-events:none}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-28px)}}
+.egg-hatched{position:relative}
+.egg-hunger{font-size:.85em;color:var(--muted)}
+.egg-hunger.hungry{color:#b91c1c;font-weight:700}
+.btn-feed{margin:4px 0 0;padding:6px 12px;font-size:.9em}
+.hatch-tip{color:var(--muted);font-size:.9em}
 .zh{font-size:1.5em;line-height:1.8;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;margin:10px 0}
 .vi{color:#374151;display:none;margin-top:6px;background:#f4f7f4;border-radius:8px;padding:6px 10px}
 .vi.show{display:block}
@@ -104,7 +123,7 @@ button.primary:hover{background:#0f3d21}
 </head>
 <body>
 <h1>Luyện nghe tiếng Trung</h1>
-<p class="hint">Sách: Kỹ Năng Biên Phiên Dịch Trung – Việt, Việt – Trung thực chiến, Tập 1. Mỗi bài lấy 2 dạng trong phần Đáp án tham khảo: “Dịch các câu sau” (II) và “Nghe và dịch các câu sau” (IV). File nghe chỉ có tiếng Trung. Nghe câu tiếng Trung rồi tự dịch sang tiếng Việt, bấm “Đáp án” để đối chiếu. Trò chơi: bấm “🎙 Ghi âm đáp án” rồi nói câu dịch tiếng Việt — trình duyệt tự chấm bằng nhận diện giọng nói, khớp từ 70% trở lên được +10 điểm, đúng liên tiếp tăng chuỗi, 100 điểm lên 1 cấp. Trò chơi ấp trứng: nghe hết các câu trong 1 bài, trứng nứt dần rồi nở ra 1 con vật nhỏ bí ẩn — đủ 6 bài là đủ bộ sưu tập.</p>
+<p class="hint">Sách: Kỹ Năng Biên Phiên Dịch Trung – Việt, Việt – Trung thực chiến, Tập 1. Mỗi bài lấy 2 dạng trong phần Đáp án tham khảo: “Dịch các câu sau” (II) và “Nghe và dịch các câu sau” (IV). File nghe chỉ có tiếng Trung. Nghe câu tiếng Trung rồi tự dịch sang tiếng Việt, bấm “Đáp án” để đối chiếu. Trò chơi: bấm “🎙 Ghi âm đáp án” rồi nói câu dịch tiếng Việt — trình duyệt tự chấm bằng nhận diện giọng nói, khớp từ 70% trở lên được +10 điểm, đúng liên tiếp tăng chuỗi, 100 điểm lên 1 cấp. Trò chơi ấp trứng: nghe hết các câu trong 1 bài, trứng nứt dần rồi nở ra 1 con vật nhỏ bí ẩn — đủ 6 bài là đủ bộ sưu tập. Con vật nở ra cần cho ăn mỗi ngày — 2 ngày không cho ăn là nó chết!</p>
 <div id="lessonPicker"></div>
 <div id="statusFilter" class="status-filter"></div>
 <div id="recWarning" class="warn-banner" style="display:none">⚠️ Đã ghi âm <span class="warn-count">0</span> câu trong phiên này — bản ghi chỉ giữ trong lúc mở trang, tải lại trang sẽ mất.</div>
@@ -167,21 +186,22 @@ function saveGame(){
   try{ localStorage.setItem(GAME_KEY, JSON.stringify({points:game.points, streak:game.streak, bestStreak:game.bestStreak, correct:[...correctSet], listened:[...played], hatched:hatched})); }catch(e){}
 }
 const ANIMALS = [
-  {e:'🐣', n:'Gà con'},
-  {e:'🐢', n:'Rùa con'},
-  {e:'🐉', n:'Rồng con'},
-  {e:'🦊', n:'Cáo con'},
-  {e:'🐼', n:'Gấu trúc con'},
-  {e:'🐰', n:'Thỏ con'},
-  {e:'🐧', n:'Chim cánh cụt con'},
-  {e:'🦄', n:'Kỳ lân con'},
-  {e:'🐸', n:'Ếch con'},
-  {e:'🦉', n:'Cú con'},
-  {e:'🐱', n:'Mèo con'},
-  {e:'🐶', n:'Cún con'}
+  {e:'🐣', n:'Gà con', anim:'hop'},
+  {e:'🐥', n:'Vịt con', anim:'hop'},
+  {e:'🐦', n:'Chim con', anim:'hop'},
+  {e:'🦉', n:'Cú con', anim:'hop'},
+  {e:'🐧', n:'Chim cánh cụt con', anim:'hop'},
+  {e:'🐢', n:'Rùa con', anim:'bob'},
+  {e:'🐍', n:'Rắn con', anim:'slide'},
+  {e:'🐊', n:'Cá sấu con', anim:'slide'},
+  {e:'🦕', n:'Khủng long con', anim:'hop'},
+  {e:'🐉', n:'Rồng con', anim:'float'},
+  {e:'🦅', n:'Đại bàng con', anim:'float'},
+  {e:'🦩', n:'Hồng hạc con', anim:'hop'}
 ];
 let hatched = {};
 try{ hatched = (JSON.parse(localStorage.getItem(GAME_KEY) || 'null') || {}).hatched || {}; }catch(e){}
+Object.keys(hatched).forEach(k=>{ if(typeof hatched[k]==='number') hatched[k]={a:hatched[k], fed:Date.now(), born:Date.now()}; });
 function levelOf(p){ return Math.floor(p/100)+1; }
 let resetArmed = false;
 let resetTimer = null;
@@ -212,7 +232,7 @@ function checkHatches(){
     const done = items.filter(d=>played.has(d.audio)).length;
     if(done>=items.length){
       const idx = Math.floor(Math.random()*ANIMALS.length);
-      hatched[k]=idx;
+      hatched[k]={a:idx, fed:Date.now(), born:Date.now()};
       saveGame();
       const label = k==='all' ? 'Tất cả các bài' : LESSONS[k];
       showHatchBanner(label, ANIMALS[idx]);
@@ -222,10 +242,33 @@ function checkHatches(){
 function showHatchBanner(label, a){
   const el = document.getElementById('hatchBanner');
   if(!el) return;
-  el.innerHTML = '<div class="hatch-emoji">'+a.e+'</div><div><b>🎉 Trứng '+label+' đã nở!</b><br>Bạn nhận được: <b>'+a.e+' '+a.n+'</b></div><button class="hatch-close" id="btnHatchClose">Đóng</button>';
+  el.innerHTML = '<div class="hatch-emoji">'+a.e+'</div><div><b>🎉 Trứng '+label+' đã nở!</b><br>Bạn nhận được: <b>'+a.e+' '+a.n+'</b><br><span class="hatch-tip">Nhớ cho ăn mỗi ngày nhé — 2 ngày không ăn là nó chết đó!</span></div><button class="hatch-close" id="btnHatchClose">Đóng</button>';
   el.style.display = '';
   const c = document.getElementById('btnHatchClose');
   if(c) c.onclick=()=>{ el.style.display='none'; };
+}
+function fmtAgo(ts){
+  const s = Math.floor((Date.now()-ts)/1000);
+  if(s<60) return 'vừa xong';
+  if(s<3600) return Math.floor(s/60)+' phút trước';
+  if(s<86400) return Math.floor(s/3600)+' giờ trước';
+  return Math.floor(s/86400)+' ngày trước';
+}
+function checkDeaths(){
+  const now = Date.now();
+  let changed = false;
+  Object.keys(hatched).forEach(k=>{
+    const h = hatched[k];
+    if(!h || h.dead) return;
+    if(now - (h.fed||h.born||now) > 48*3600*1000){ h.dead = true; changed = true; }
+  });
+  if(changed) saveGame();
+}
+function rehatch(key){
+  const items = key==='all' ? DATA : DATA.filter(d=>d.lesson===+key);
+  items.forEach(d=>played.delete(d.audio));
+  delete hatched[key];
+  saveGame(); renderGameBar(); refreshPlayerBadges(); updateProgress();
 }
 function renderGameBar(){
   const el = document.getElementById('gameBar');
@@ -239,16 +282,26 @@ function renderGameBar(){
   const scopeLabel = scope==='all' ? 'Tất cả các bài' : LESSONS[scope];
   let eggHtml;
   if(animal!=null){
-    const a = ANIMALS[animal];
-    eggHtml = '<div class="egg-hatched"><div class="egg-animal">'+a.e+'</div><div class="egg-name">'+a.n+' · '+scopeLabel+'</div></div>';
+    const a = ANIMALS[animal.a];
+    if(animal.dead){
+      eggHtml = '<div class="egg-hatched"><div class="egg-animal dead">💀</div><div class="egg-name">'+a.n+' · '+scopeLabel+' đã chết vì đói</div><div class="egg-hunger">Không cho ăn quá 2 ngày.</div><button class="btn-feed" id="btnRehatch">🥚 Ấp trứng mới</button></div>';
+    } else {
+      const hungry = Date.now()-(animal.fed||animal.born||Date.now()) > 24*3600*1000;
+      eggHtml = '<div class="egg-hatched"><div class="egg-animal anim-'+a.anim+'">'+a.e+'</div><div class="egg-name">'+a.n+' · '+scopeLabel+'</div><div class="egg-hunger'+(hungry?' hungry':'')+'">'+(hungry?'🍽 Đói quá! Cho ăn đi!':'😊 No · cho ăn '+fmtAgo(animal.fed||animal.born||Date.now()))+'</div><button class="btn-feed" id="btnFeed">🍽 Cho ăn</button></div>';
+    }
   } else {
     const stage = pct>=75 ? 4 : pct>=50 ? 3 : pct>=25 ? 2 : pct>0 ? 1 : 0;
     eggHtml = '<div class="egg-wrap">'+eggSVG(stage)+'<div class="egg-progress">🥚 '+scopeLabel+' — đã nghe '+info.done+'/'+info.total+' · nứt '+pct+'%</div></div>';
   }
   let coll = '<div class="collection">Bộ sưu tập: ';
   Object.keys(LESSONS).forEach(k=>{
-    const a = hatched[k];
-    coll += a!=null ? '<span title="'+LESSONS[k]+'">'+ANIMALS[a].e+' B'+k+'</span> ' : '<span title="'+LESSONS[k]+' chưa nở">🥚 B'+k+'</span> ';
+    const h = hatched[k];
+    if(h==null){ coll += '<span title="'+LESSONS[k]+' chưa nở">🥚 B'+k+'</span> '; }
+    else if(h.dead){ coll += '<span title="'+LESSONS[k]+' — '+ANIMALS[h.a].n+' đã chết vì đói">💀 B'+k+'</span> '; }
+    else {
+      const hungry = Date.now()-(h.fed||h.born||Date.now()) > 24*3600*1000;
+      coll += '<span title="'+LESSONS[k]+' — '+ANIMALS[h.a].n+(hungry?' (đang đói!)':'')+'">'+ANIMALS[h.a].e+(hungry?'!':'')+' B'+k+'</span> ';
+    }
   });
   coll += '</div>';
   el.innerHTML = eggHtml
@@ -272,6 +325,20 @@ function renderGameBar(){
       resetArmed = false;
       game={points:0,streak:0,bestStreak:0}; correctSet=new Set(); played.clear(); hatched={}; saveGame(); renderGameBar(); refreshPlayerBadges(); updateProgress();
     }
+  };
+  const fb = document.getElementById('btnFeed');
+  if(fb) fb.onclick=()=>{ const h = hatched[key]; if(h){ h.fed = Date.now(); saveGame(); renderGameBar(); } };
+  const rb = document.getElementById('btnRehatch');
+  if(rb) rb.onclick=()=>rehatch(key);
+  const an = el.querySelector('.egg-animal');
+  if(an && !an.classList.contains('dead')) an.onclick=()=>{
+    an.classList.remove('pet'); void an.offsetWidth; an.classList.add('pet');
+    const heart = document.createElement('span');
+    heart.className='heart'; heart.textContent='❤️';
+    heart.style.left = (20+Math.random()*40)+'px';
+    an.parentElement.appendChild(heart);
+    setTimeout(()=>heart.remove(), 950);
+    setTimeout(()=>an.classList.remove('pet'), 650);
   };
 }
 function normWords(s){
@@ -455,6 +522,7 @@ function updateProgress(){
   const bar = document.getElementById('progressBar');
   if(bar) bar.style.width = (total ? Math.round(done/total*100) : 0) + '%';
   renderStatusFilter();
+  checkDeaths();
   checkHatches();
   renderGameBar();
 }

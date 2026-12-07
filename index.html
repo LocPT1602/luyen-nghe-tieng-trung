@@ -108,6 +108,11 @@ button.primary:hover{background:#0f3d21}
 .lc-title{font-weight:700;margin-bottom:10px}
 .lc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .lc-grid button{margin:0;width:100%;padding:12px 10px}
+.lc-pause{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.lc-pause label{font-weight:600;color:var(--muted);font-size:.95em}
+.lc-pause select{padding:8px 10px;border-radius:10px;border:1px solid #cbd5d1;background:#fff;font-size:.95em}
+.pause-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:10px 14px;margin:12px 0 0;color:#92400e;font-size:.95em}
+.pause-banner button{margin:0;padding:6px 14px;font-size:.9em}
 .btn-play{background:var(--green);color:#fff;border-color:var(--green);font-weight:600}
 .btn-play:hover{background:#0f3d21}
 .btn-vi.open{background:var(--green);color:#fff;border-color:var(--green)}
@@ -155,7 +160,7 @@ button.primary:hover{background:#0f3d21}
 <div id="profileRow" class="profile-row"></div>
 <p class="hint">Nghe câu tiếng Trung rồi tự dịch sang tiếng Việt — 238 câu từ Sách Kỹ Năng Biên Phiên Dịch Trung – Việt, Tập 1.</p>
 <details class="guide"><summary>📖 Hướng dẫn &amp; trò chơi</summary>
-<p><b>Cách học:</b> nghe câu tiếng Trung rồi tự dịch sang tiếng Việt, bấm “Đáp án” để đối chiếu. Nghe hết 1 câu sẽ tự chuyển sang câu tiếp theo; bấm “🔁 Lặp lại” để nghe đi nghe lại 1 câu cho tới khi hiểu. Câu tiếng Trung mặc định được ẩn để chỉ nghe mà không nhìn chữ — bấm “👁 Hiện tiếng Trung” để xem chữ khi cần. File nghe chỉ có tiếng Trung. Mỗi bài lấy 2 dạng trong phần Đáp án tham khảo: “Dịch các câu sau” (II) và “Nghe và dịch các câu sau” (IV).</p>
+<p><b>Cách học:</b> nghe câu tiếng Trung rồi tự dịch sang tiếng Việt, bấm “Đáp án” để đối chiếu. Nghe hết 1 câu sẽ nghỉ 10 giây để dịch rồi mới tự chuyển sang câu tiếp theo (đổi thời gian nghỉ ở mục “Nghỉ sau mỗi câu” bên dưới); bấm “🔁 Lặp lại” để nghe đi nghe lại 1 câu cho tới khi hiểu. Câu tiếng Trung mặc định được ẩn để chỉ nghe mà không nhìn chữ — bấm “👁 Hiện tiếng Trung” để xem chữ khi cần. File nghe chỉ có tiếng Trung. Mỗi bài lấy 2 dạng trong phần Đáp án tham khảo: “Dịch các câu sau” (II) và “Nghe và dịch các câu sau” (IV).</p>
 <p><b>Chấm điểm:</b> bấm “🎙 Ghi âm đáp án” rồi nói câu dịch tiếng Việt — trình duyệt tự chấm bằng nhận diện giọng nói, khớp từ 70% trở lên được +10 điểm, đúng liên tiếp tăng chuỗi, 100 điểm lên 1 cấp.</p>
 <p><b>Ấp trứng:</b> nghe hết các câu trong 1 bài, trứng nứt dần rồi nở ra 1 con vật nhỏ bí ẩn — đủ 6 bài là đủ bộ sưu tập. Con vật nở ra cần cho ăn mỗi ngày — 2 ngày không cho ăn là nó chết!</p>
 <p><button id="btnGameResetGuide" class="btn-guide-reset">↺ Đặt lại toàn bộ tiến độ (điểm, trứng, thú cưng)</button></p>
@@ -194,6 +199,7 @@ button.primary:hover{background:#0f3d21}
     <div class="ap-speed"><span>Tốc độ phát</span><button id="btnSpeed" class="ap-speed-btn">1.0x</button></div>
   </div>
   <audio id="playerAudio" preload="auto"></audio>
+  <p class="hint pause-banner" id="pauseBanner" style="display:none"><span id="pauseText"></span><button id="btnPauseSkip">▶ Qua luôn</button></p>
   <div class="lesson-controls">
     <div class="lc-title">Điều khiển bài học</div>
     <div class="lc-grid">
@@ -201,6 +207,14 @@ button.primary:hover{background:#0f3d21}
       <button id="btnRepeat">🔁 Lặp lại</button>
       <button id="btnReset">↺ Thứ tự gốc</button>
       <button id="btnToggleZh" class="active">👁 Hiện tiếng Trung</button>
+    </div>
+    <div class="lc-pause"><label for="selPause">⏸ Nghỉ sau mỗi câu để dịch:</label>
+      <select id="selPause" aria-label="Thời gian nghỉ sau mỗi câu">
+        <option value="0">Không nghỉ</option>
+        <option value="5">5 giây</option>
+        <option value="10">10 giây</option>
+        <option value="15">15 giây</option>
+      </select>
     </div>
   </div>
   <div class="player-rec">
@@ -227,6 +241,42 @@ let playing = false;         // đang phát liên tục (tự chuyển câu)
 let shuffled = false;
 let atEnd = false;           // đã phát hết bài
 let repeatOne = false;       // lặp lại câu đang nghe
+let pauseSecs = 10;          // nghỉ sau mỗi câu để dịch đáp án (0 = không nghỉ)
+let pauseTimer = null;
+let pauseLeft = 0;
+let pauseNext = null;        // việc làm khi hết giờ nghỉ
+try{
+  const pv = parseInt(localStorage.getItem('luyenNghePauseV1') || '10', 10);
+  pauseSecs = [0,5,10,15].includes(pv) ? pv : 10;
+}catch(e){}
+function clearPause(){
+  if(pauseTimer){ clearInterval(pauseTimer); pauseTimer = null; }
+  pauseNext = null;
+  const b = document.getElementById('pauseBanner');
+  if(b) b.style.display = 'none';
+}
+function startPause(nextFn){
+  clearPause();
+  setPlayButton(false);
+  if(!pauseSecs){ nextFn(); return; }
+  pauseNext = nextFn;
+  pauseLeft = pauseSecs;
+  const b = document.getElementById('pauseBanner');
+  const t = document.getElementById('pauseText');
+  const updateText = ()=>{
+    if(t) t.textContent = '⏸ Hết câu — nghỉ ' + pauseLeft + 's để dịch đáp án…' + (repeatOne ? ' Rồi sẽ phát lại câu này.' : ' Rồi tự chuyển câu tiếp theo.');
+  };
+  updateText();
+  if(b) b.style.display = '';
+  pauseTimer = setInterval(()=>{
+    pauseLeft--;
+    if(pauseLeft <= 0){
+      const fn = pauseNext;
+      clearPause();
+      if(fn) fn();
+    } else updateText();
+  }, 1000);
+}
 let zhHidden = true;         // ẩn câu tiếng Trung mặc định (chỉ nghe)
 let played = new Set();
 let statusFilter = 'all';    // 'all' | 'unplayed' | 'played' | 'recorded'
@@ -623,6 +673,7 @@ function setPlayButton(on){
 }
 
 function renderPlayer(){
+  clearPause();
   if(current<0 && queue.length) current = 0;
   if(current>=queue.length) current = queue.length-1;
   const audio = document.getElementById('playerAudio');
@@ -677,6 +728,7 @@ function renderPlayer(){
 
 function goTo(i, autoplay){
   if(!queue.length) return;
+  clearPause();
   current = ((i % queue.length) + queue.length) % queue.length;
   atEnd = false;
   renderPlayer();
@@ -918,12 +970,11 @@ audioEl.addEventListener('error', ()=>{ playing = false; setPlayButton(false); }
 audioEl.addEventListener('ended', ()=>{
   playing = false;
   if(repeatOne){
-    audioEl.currentTime = 0;
-    playCurrent();
+    startPause(()=>{ audioEl.currentTime = 0; playCurrent(); });
     return;
   }
   if(current+1 < queue.length){
-    goTo(current+1, true);
+    startPause(()=>goTo(current+1, true));
   } else {
     atEnd = true;
     setPlayButton(false);
@@ -957,8 +1008,22 @@ document.getElementById('btnSpeed').onclick=(e)=>{
 document.getElementById('btnPlay').onclick=()=>{
   const audio = document.getElementById('playerAudio');
   if(atEnd){ atEnd = false; goTo(0, true); return; }
+  if(pauseTimer){ clearPause(); audio.currentTime = 0; playCurrent(); return; }
   if(audio.paused) playCurrent(); else pauseCurrent();
 };
+document.getElementById('btnPauseSkip').onclick=()=>{
+  const fn = pauseNext;
+  clearPause();
+  if(fn) fn();
+};
+const selPause = document.getElementById('selPause');
+if(selPause){
+  selPause.value = String(pauseSecs);
+  selPause.onchange=(e)=>{
+    pauseSecs = parseInt(e.target.value, 10) || 0;
+    try{ localStorage.setItem('luyenNghePauseV1', String(pauseSecs)); }catch(err){}
+  };
+}
 document.getElementById('btnNext').onclick=()=>{ if(queue.length) goTo(current+1, playing); };
 document.getElementById('btnPrev').onclick=()=>{ if(queue.length) goTo(current-1, playing); };
 document.getElementById('btnApNext').onclick=()=>{ if(queue.length) goTo(current+1, playing); };
